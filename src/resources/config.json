@@ -44,8 +44,8 @@
     "batch_size": 100
   },
   "voice": {
-    "voice_type": "BV074_streaming",
-    "resource_id": "7102355709945188865",
+    "voice_type": "BV421_vivn_streaming",
+    "resource_id": "7252594014782755330",
     "display_name": "Phạm Tuyên (Nam - Bắc)",
     "voice": "Phạm Tuyên",
     "tts_speed": 1.0,
@@ -61,7 +61,7 @@
     "sub_fontsize": 20,
     "sub_font": "Arial",
     "sub_max_words": 12,
-    "do_blur_orig": false,
+    "do_blur_orig": true,
     "output_file": "",
     "max_frames_detect_subs": 30
   },
