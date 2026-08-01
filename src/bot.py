@@ -5,6 +5,7 @@ import asyncio
 import logging
 import re
 import time
+from functools import wraps
 from typing import Optional
 
 from telegram import (
@@ -54,6 +55,8 @@ try:
         format_filesize,
     )
     from worker import run_unified_dubsub_worker
+    from storage import is_authorized
+    from approve import get_or_create_pairing_code, build_unauthorized_message, approve_command, revoke_command
 except ImportError:
     from .config_manager import (
         load_all_configs,
@@ -81,6 +84,8 @@ except ImportError:
         format_filesize,
     )
     from .worker import run_unified_dubsub_worker
+    from .storage import is_authorized
+    from .approve import get_or_create_pairing_code, build_unauthorized_message, approve_command, revoke_command
 
 load_env_file()
 
@@ -94,6 +99,48 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
 )
 logger = logging.getLogger("AutoDubSubBot")
+
+
+# ---------------------------------------------------------------------------
+# Authorization middleware
+# ---------------------------------------------------------------------------
+
+def auth_required(handler):
+    """
+    Decorator that gates a handler behind the whitelist check.
+
+    - If the user is authorized (admin or whitelisted) → handler runs normally.
+    - Otherwise → the user receives their pairing code and the handler is
+      silently skipped.
+    """
+    @wraps(handler)
+    async def wrapper(update: Update, context: ContextTypes.DEFAULT_TYPE, *args, **kwargs):
+        user = update.effective_user
+        if user is None:
+            return  # Ignore anonymous updates
+
+        if is_authorized(user.id):
+            return await handler(update, context, *args, **kwargs)
+
+        # Unauthorized — send pairing code
+        code = get_or_create_pairing_code(user.id)
+        reply_text = build_unauthorized_message(code)
+        logger.info(
+            f"[auth] Unauthorized access attempt by user {user.id} "
+            f"(@{user.username or 'N/A'}). Code: {code}"
+        )
+
+        # Try to reply to a message; fall back to sending a new message
+        try:
+            if update.message:
+                await update.message.reply_text(reply_text, parse_mode="Markdown")
+            elif update.callback_query:
+                await update.callback_query.answer()
+                await update.callback_query.message.reply_text(reply_text, parse_mode="Markdown")
+        except Exception as e:
+            logger.warning(f"[auth] Could not send pairing code to {user.id}: {e}")
+
+    return wrapper
 
 
 async def safe_edit_message(msg, text: str, parse_mode: Optional[str] = None, reply_markup=None):
@@ -299,6 +346,7 @@ def get_status_text() -> str:
     return text
 
 
+@auth_required
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         get_status_text(),
@@ -307,6 +355,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+@auth_required
 async def config_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         get_status_text(),
@@ -315,6 +364,7 @@ async def config_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+@auth_required
 async def callback_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     try:
@@ -460,6 +510,7 @@ async def callback_query_handler(update: Update, context: ContextTypes.DEFAULT_T
         logger.error(f"Error in callback_query_handler: {err}")
 
 
+@auth_required
 async def handle_video_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "⚠️ **Bot hiện không nhận file video truyền trực tiếp từ Telegram Chat** (do giới hạn dung lượng của Telegram API).\n\n"
@@ -487,6 +538,7 @@ def build_resolution_keyboard(req_id: str, choices: list[dict]) -> InlineKeyboar
     return InlineKeyboardMarkup(keyboard)
 
 
+@auth_required
 async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     msg = update.message
     text = msg.text.strip()
@@ -537,6 +589,7 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
         )
 
 
+@auth_required
 async def handle_video_format_choice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     try:
@@ -718,6 +771,8 @@ def main():
     app.add_handler(CommandHandler("start", start_command))
     app.add_handler(CommandHandler("menu", config_command))
     app.add_handler(CommandHandler("config", config_command))
+    app.add_handler(CommandHandler("approve", approve_command))
+    app.add_handler(CommandHandler("revoke", revoke_command))
     app.add_handler(CallbackQueryHandler(handle_video_format_choice, pattern=r"^(vfmt|vcancel)_"))
     app.add_handler(CallbackQueryHandler(callback_query_handler))
     app.add_handler(MessageHandler(filters.VIDEO | filters.Document.VIDEO, handle_video_message))

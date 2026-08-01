@@ -5,3 +5,4 @@ temp_audio/
 output/
 *.wav
 *.mp4
+data/

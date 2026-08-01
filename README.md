@@ -39,6 +39,13 @@
     * `Softsub`: Tích hợp luồng phụ đề mượt mềm (Soft SRT track).
     * `None`: Chỉ lồng tiếng, không hiển thị phụ đề.
 
+* **🔒 Hệ Thống Xác Thực Người Dùng (Pairing Code Authorization)**
+  * Người dùng mới bị chặn hoàn toàn cho đến khi được Admin phê duyệt.
+  * Bot tự động tạo **mã ghép nối (Pairing Code)** duy nhất cho mỗi người dùng chưa được cấp quyền.
+  * Admin duyệt quyền bằng lệnh `/approve <CODE>` hoặc thu hồi bằng `/revoke <USER_ID>`.
+  * Danh sách người dùng được duyệt lưu tại `data/whitelist.json` (đã bỏ qua khỏi Git).
+  * Admin ID được giữ bí mật hoàn toàn trong file `.env`, không lưu vào bất kỳ file JSON nào.
+
 * **🎛️ Giao Diện Bot Telegram Trực Quan (Interactive Control Panel)**
   * Điều chỉnh mọi thông số (STT/TTS Engine, Giọng đọc, Màu phụ đề, Chế độ Audio, Blur phụ đề) bằng nút bấm (Inline Keyboards).
   * Phân trang danh sách giọng đọc dễ thao tác.
@@ -51,20 +58,24 @@
 ```mermaid
 flowchart TD
     A[Telegram User] -->|Gửi link / Video| B[Telegram Bot / src/bot.py]
-    B --> C[Video Downloader / src/video_downloader.py]
+    B --> AUTH{auth_required\nKiểm tra whitelist}
+    AUTH -->|❌ Chưa được duyệt| PAIR[Gửi Pairing Code\nsrc/approve.py]
+    AUTH -->|✅ Đã được duyệt| C[Video Downloader / src/video_downloader.py]
+    PAIR -->|Admin /approve CODE| WL[(data/whitelist.json\nsrc/storage.py)]
+    WL --> AUTH
     C --> D[Worker Pipeline / src/worker.py]
-    
+
     D --> E1[STT Engine: Faster-Whisper / CapCut STT]
     E1 -->|Xuất SRT gốc| E2[AI Translator: Gemini / OpenAI]
     E2 -->|Xuất SRT dịch| E3[TTS Engine: CapCut TTS / vieNeuTTS]
-    
+
     D --> F1[PaddleOCR / src/paddle_ocr.py]
     F1 -->|Phát hiện vị trí sub gốc| F2[Xác định Bounding Box Blur]
-    
+
     E3 --> G[Audio Service / src/audio_service.py]
     F2 --> H[FFmpeg Service / src/ffmpeg_service.py]
     G --> H
-    
+
     H -->|Render Video Hoàn Tất| I[Uploader / src/uploader.py]
     I -->|Gửi Video Thành Phẩm| A
 ```
@@ -121,12 +132,62 @@ Tạo tệp `.env` tại thư mục gốc dự án (tham khảo `.env.example`):
 # Token Telegram Bot (Lấy từ @BotFather)
 TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
 
+# ID Telegram của Admin (dùng để quản lý quyền truy cập bot)
+# Lấy ID bằng cách nhắn tin cho @userinfobot trên Telegram
+ADMIN_TELEGRAM_ID=987654321
+
 # Cấu hình API Dịch Thuật (OpenAI hoặc Gemini)
 OPENAI_API_KEY=your_openai_api_key_here
 OPENAI_BASE_URL=http://localhost:20128/v1
 
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
+
+---
+
+## 🔒 Hệ Thống Xác Thực & Phân Quyền
+
+Bot được bảo vệ bằng cơ chế **Mã Ghép Nối (Pairing Code)** — chỉ những người dùng được Admin chấp thuận mới có thể sử dụng bot.
+
+### Luồng xác thực
+
+```
+Người dùng mới nhắn tin lần đầu
+        │
+        ▼
+  Bot kiểm tra whitelist
+        │
+   ┌────┴──────────────────────────────┐
+   │ Chưa được duyệt                   │ Đã được duyệt
+   ▼                                   ▼
+Bot gửi Pairing Code             Handler chạy bình thường
+"🔑 Mã của bạn: A3FX9KQT"
+        │
+        ▼
+Admin gửi /approve A3FX9KQT
+        │
+        ▼
+Người dùng được thêm vào whitelist
+Cả Admin & người dùng đều nhận thông báo
+        │
+        ▼
+Người dùng có thể dùng toàn bộ lệnh
+```
+
+### Lệnh dành cho Admin
+
+| Lệnh | Mô tả |
+|---|---|
+| `/approve <CODE>` | Duyệt người dùng bằng mã ghép nối của họ |
+| `/revoke <USER_ID>` | Thu hồi quyền truy cập của một người dùng |
+
+### Lưu ý bảo mật
+
+> ⚠️ **`ADMIN_TELEGRAM_ID` chỉ được lưu trong file `.env`** — không bao giờ ghi vào `whitelist.json` hay bất kỳ file nào có thể bị commit lên Git.
+
+* File `data/whitelist.json` chứa danh sách người dùng được duyệt và các mã đang chờ.
+* Toàn bộ thư mục `data/` đã được thêm vào `.gitignore`.
+* Admin luôn có toàn quyền mà không cần tự phê duyệt.
 
 ---
 
@@ -161,11 +222,16 @@ python src/bot.py
 
 ```text
 telegram-autodubsub/
+├── .env                      # Biến môi trường (KHÔNG commit - đã gitignore)
 ├── .env.example              # Tệp mẫu cấu hình biến môi trường
 ├── requirements.txt          # Danh sách thư viện Python cần thiết
 ├── README.md                 # Tài liệu hướng dẫn dự án
+├── data/                     # Dữ liệu runtime (KHÔNG commit - đã gitignore)
+│   └── whitelist.json        # Danh sách người dùng được duyệt & mã ghép nối
 └── src/
     ├── bot.py                # Điểm chạy chính (Entrypoint) & Xử lý Telegram Bot API
+    ├── storage.py            # Lưu trữ & quản lý whitelist người dùng
+    ├── approve.py            # Tạo Pairing Code & xử lý lệnh /approve, /revoke
     ├── worker.py             # Pipeline xử lý chính (STT ➔ Translate ➔ TTS ➔ OCR Blur ➔ Render)
     ├── config_manager.py     # Quản lý cấu hình, lưu trữ thiết lập JSON & đọc .env
     ├── video_downloader.py   # Tải video đa nền tảng qua gendownload API
