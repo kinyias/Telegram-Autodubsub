@@ -1,0 +1,72 @@
+[
+  {
+    "voice": "Phạm Tuyên",
+    "voice_id": "Phạm Tuyên",
+    "display_name": "Phạm Tuyên (Nam - Bắc)"
+  },
+  {
+    "voice": "Minh Đức",
+    "voice_id": "Minh Đức",
+    "display_name": "Minh Đức (Nam - Bắc - Tin tức)"
+  },
+  {
+    "voice": "Thái Sơn",
+    "voice_id": "Thái Sơn",
+    "display_name": "Thái Sơn (Nam - Nam - Kể chuyện)"
+  },
+  {
+    "voice": "Xuân Vĩnh",
+    "voice_id": "Xuân Vĩnh",
+    "display_name": "Xuân Vĩnh (Nam - Nam)"
+  },
+  {
+    "voice": "Thanh Bình",
+    "voice_id": "Thanh Bình",
+    "display_name": "Thanh Bình (Nam - Bắc - Kể chuyện)"
+  },
+  {
+    "voice": "Trúc Ly",
+    "voice_id": "Trúc Ly",
+    "display_name": "Trúc Ly (Nữ - Bắc)"
+  },
+  {
+    "voice": "Ngọc Linh",
+    "voice_id": "Ngọc Linh",
+    "display_name": "Ngọc Linh (Nữ - Bắc - Kể chuyện)"
+  },
+  {
+    "voice": "Đoan Trang",
+    "voice_id": "Đoan Trang",
+    "display_name": "Đoan Trang (Nữ - Bắc)"
+  },
+  {
+    "voice": "Mai Anh",
+    "voice_id": "Mai Anh",
+    "display_name": "Mai Anh (Nữ - Bắc - Tin tức)"
+  },
+  {
+    "voice": "Thục Đoan",
+    "voice_id": "Thục Đoan",
+    "display_name": "Thục Đoan (Nữ - Nam - Kể chuyện)"
+  },
+  {
+    "voice": "Minh Triết",
+    "voice_id": "Minh Triết",
+    "display_name": "Minh Triết (Nam - Nam - Tin tức)"
+  },
+  {
+    "voice": "Thùy Dung",
+    "voice_id": "Thùy Dung",
+    "display_name": "Thùy Dung (Nữ - Nam - Tin tức)"
+  },
+  {
+    "voice": "Quang Sơn",
+    "voice_id": "Quang Sơn",
+    "display_name": "Quang Sơn (Nam - Trung)"
+  },
+  {
+    "voice": "Ngọc Trân",
+    "voice_id": "Ngọc Trân",
+    "display_name": "Ngọc Trân (Nữ - Trung)"
+  }
+]

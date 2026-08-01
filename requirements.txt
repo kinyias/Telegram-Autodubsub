@@ -1,0 +1,25 @@
+# ========================================
+# Telegram AutoDubSub - Requirements
+# ========================================
+
+# --- Telegram Bot Framework ---
+python-telegram-bot>=21.0
+
+# --- HTTP Requests ---
+requests==2.32.3
+
+# --- Speech-to-Text (STT) ---
+faster-whisper==1.2.1
+torch==2.8.0
+
+# --- Text-to-Speech (TTS): vieNeuTTS ---
+vieneu==3.2.3
+
+# --- OCR (Phat hien phu de goc de blur) ---
+paddleocr==3.7.0
+paddlepaddle==3.2.0
+Pillow==12.2.0
+
+# --- Environment Variables ---
+python-dotenv==1.2.2
+
