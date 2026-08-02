@@ -7,7 +7,7 @@
 > **Hệ thống tự động Tải video, Nhận dạng giọng nói (STT), Dịch thuật AI (LLM), Lồng tiếng (TTS), Blur phụ đề gốc (OCR) và Render Video đa năng thông qua Telegram Bot.**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Telegram AutoDubSub Bot Demo" width="100%">
+  <img src="assets/demo.gif" alt="Telegram AutoDubSub Bot Demo" width="60%">
 </p>
 
 ---
