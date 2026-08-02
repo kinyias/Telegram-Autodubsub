@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="assets/banner.jpeg" alt="Telegram AutoDubSub Banner" width="100%">
+</p>
+
 # 🤖 Telegram AutoDubSub Bot
 
 > **Hệ thống tự động Tải video, Nhận dạng giọng nói (STT), Dịch thuật AI (LLM), Lồng tiếng (TTS), Blur phụ đề gốc (OCR) và Render Video đa năng thông qua Telegram Bot.**
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Telegram AutoDubSub Bot Demo" width="100%">
+</p>
 
 ---
 
@@ -226,6 +234,9 @@ telegram-autodubsub/
 ├── .env.example              # Tệp mẫu cấu hình biến môi trường
 ├── requirements.txt          # Danh sách thư viện Python cần thiết
 ├── README.md                 # Tài liệu hướng dẫn dự án
+├── assets/                   # Chứa hình ảnh, banner & demo GIF hiển thị trong README
+│   ├── banner.jpeg
+│   └── demo.gif
 ├── data/                     # Dữ liệu runtime (KHÔNG commit - đã gitignore)
 │   └── whitelist.json        # Danh sách người dùng được duyệt & mã ghép nối
 └── src/
